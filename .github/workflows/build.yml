@@ -22,20 +22,26 @@ jobs:
           java-version: '21'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+
+      - name: Accept licenses
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
 
       - name: Install NDK
         run: |
-          yes | sdkmanager --install "ndk;30.0.16248370" || true
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "ndk;30.0.16248370" || true
 
       - name: Download libv2ray
         run: |
           mkdir -p V2rayNG/app/libs
-          curl -L -o V2rayNG/app/libs/libv2ray.aar https://github.com/2dust/AndroidLibXrayLite/releases/latest/download/libv2ray.aar
+          curl -L -o V2rayNG/app/libs/libv2ray.aar https://github.com/2dust/AndroidLibXrayLite/releases/latest/download/libv2ray.aar || true
 
       - name: Build Debug APK
         working-directory: ./V2rayNG
-        run: ./gradlew assembleFdroidDebug
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleFdroidDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
